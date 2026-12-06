@@ -1,0 +1,25 @@
+====================================================
+ Iniciando Módulo 03: Análisis Exploratorio (EDA)
+====================================================
+
+Calculando estadísticas descriptivas...
+# A tibble: 2 × 6
+  etiqueta     n mediana_longitud iqr_longitud mediana_kmeros_distintos iqr_kmeros_distintos
+  <chr>    <int>            <dbl>        <dbl>                    <dbl>                <dbl>
+1 BLEE      1500           97852.       94570.                   71764.               55084.
+2 Control   1500           55006.      109449.                   45832.               78633 
+
+Generando visualizaciones exploratorias...
+
+Calculando Análisis de Componentes Principales (PCA con irlba)...
+Calculando proyección UMAP...
+
+Plásmidos identificados como atípicos (outliers): 30
+
+====================================================
+ Módulo 03 completado con éxito.
+ Gráficas guardadas en: 'results/figures/'
+ Tabla descriptiva en: 'results/resumen_estadistico_eda.csv'
+====================================================
+
+El proceso duró aproximadamente 12 horas

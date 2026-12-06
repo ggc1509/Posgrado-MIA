@@ -1,0 +1,37 @@
+====================================================
+ Iniciando Módulo 05: Modelado Predictivo Bayesiano
+====================================================
+
+Conjunto de Entrenamiento: 2400 plásmidos | Conjunto de Prueba: 600 plásmidos
+
+1. Entrenando Modelo Naive Bayes (Bernoulli)...
+   -> Exactitud (Accuracy) Naive Bayes: 0.6750
+   -> Sensibilidad: 0.6333 | Especificidad: 0.7167 | ROC-AUC: 0.6930
+
+2. Entrenando Regresión Logística Bayesiana (bayesglm)...
+   -> Exactitud (Accuracy) Reg. Logística Bayesiana: 0.7217
+   -> Sensibilidad: 0.6667 | Especificidad: 0.7767 | ROC-AUC: 0.7602
+
+Top 10 k-meros con mayor peso predictivo en la Regresión Logística Bayesiana:
+       kmero beta_posterior error_std     z_val        p_val
+1  GAAGTAAGT      0.6543276 0.1587558  4.121599 3.762524e-05
+2  GGAGTGATC      1.2218155 0.3398555  3.595104 3.242626e-04
+3  GTTGTGCAA      0.5506617 0.1540112  3.575465 3.496061e-04
+4  GTATCATTG      0.5360261 0.1620435  3.307914 9.399353e-04
+5  ACTTACTTC      0.4983123 0.1624301  3.067858 2.155991e-03
+6  TGAGTACTC     -0.5447487 0.2123539 -2.565287 1.030904e-02
+7  GTAGTGCAC      1.5270346 0.6012249  2.539873 1.108929e-02
+8  GTCGGTGTT      0.6337167 0.2556839  2.478516 1.319300e-02
+9  AGCTTTGCT     -0.5414247 0.2275510 -2.379355 1.734296e-02
+10 CCGACTATT      0.6464690 0.2906597  2.224144 2.613876e-02
+
+====================================================
+ Módulo 05 completado con éxito.
+ Curvas ROC guardadas en: 'results/figures/05_curvas_roc_bayesianos.png'
+ Coeficientes guardados en: 'results/coeficientes_regresion_bayesiana.csv'
+====================================================
+Avisos:
+1: package ‘e1071’ was built under R version 4.6.2 
+2: package ‘arm’ was built under R version 4.6.2 
+3: package ‘caret’ was built under R version 4.6.2 
+4: package ‘pROC’ was built under R version 4.6.2 

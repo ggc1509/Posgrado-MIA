@@ -1,0 +1,31 @@
+====================================================
+ Iniciando Módulo 04: Pruebas de Hipótesis Masivas
+====================================================
+
+Evaluando 261490 k-meros candidatos en 3000 plásmidos (BLEE=1500, Control=1500)...
+
+Total de k-meros significativos tras corrección FDR: 32683
+
+Ausente en BLEE (Control)       Enriquecido en BLEE 
+                      126                     32557 
+
+Top 10 k-meros más significativos:
+# A tibble: 10 × 6
+   kmero     freq_blee freq_control odds_ratio p_adj_fdr tipo_marcador      
+   <chr>         <dbl>        <dbl>      <dbl>     <dbl> <chr>              
+ 1 GAGTACTCA     0.559        0.207       4.87  4.26e-82 Enriquecido en BLEE
+ 2 TGAGTACTC     0.547        0.217       4.37  4.18e-72 Enriquecido en BLEE
+ 3 GTATCATTG     0.566        0.235       4.23  5.23e-71 Enriquecido en BLEE
+ 4 CACGTAGGT     0.643        0.319       3.85  9.59e-66 Enriquecido en BLEE
+ 5 ACTTACTTC     0.479        0.175       4.33  1.46e-65 Enriquecido en BLEE
+ 6 GGAGTGATC     0.647        0.323       3.84  1.46e-65 Enriquecido en BLEE
+ 7 TAAGTTTAT     0.699        0.377       3.82  7.11e-65 Enriquecido en BLEE
+ 8 CACCGACTA     0.656        0.335       3.78  2.87e-64 Enriquecido en BLEE
+ 9 GTAGTGCAC     0.6          0.282       3.82  3.92e-64 Enriquecido en BLEE
+10 GATCGGAAG     0.659        0.339       3.76  4.41e-64 Enriquecido en BLEE
+
+====================================================
+ Módulo 04 completado con éxito.
+ Volcano Plot guardado en: 'results/figures/04_volcano_plot_kmeros.png'
+ Tabla de marcadores en: 'results/marcadores_kmeros_significativos.csv'
+====================================================

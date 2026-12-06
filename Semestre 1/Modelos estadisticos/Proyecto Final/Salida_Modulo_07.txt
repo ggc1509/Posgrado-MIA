@@ -1,0 +1,27 @@
+====================================================
+ Iniciando Módulo 07: Regiones Molde para Primers
+====================================================
+
+Top 5 k-meros positivos seleccionados para extracción de regiones molde:
+      kmero beta_posterior error_std        p_val
+1 GAAGTAAGT      0.6543276 0.1587558 3.762524e-05
+2 GGAGTGATC      1.2218155 0.3398555 3.242626e-04
+3 GTTGTGCAA      0.5506617 0.1540112 3.496061e-04
+4 GTATCATTG      0.5360261 0.1620435 9.399353e-04
+5 ACTTACTTC      0.4983123 0.1624301 2.155991e-03
+
+Resumen de regiones molde consenso (250 pb) para diseño de primers:
+# A tibble: 5 × 7
+  candidato kmero_nucleo beta_posterior prev_blee_pct prev_control_pct conservacion_250pb_pct contenido_gc_pct
+      <int> <chr>                 <dbl>         <dbl>            <dbl>                  <dbl>            <dbl>
+1         1 GAAGTAAGT             0.654          45.4             16.5                   60.4             47.8
+2         2 GGAGTGATC             1.22           64.7             32.3                   83.9             53.4
+3         3 GTTGTGCAA             0.551          51.9             22.9                   53.6             49  
+4         4 GTATCATTG             0.536          56.6             23.5                   55.6             49.4
+5         5 ACTTACTTC             0.498          47.9             17.5                   63.3             47.4
+
+====================================================
+ Módulo 07 completado con éxito.
+ FASTA listo para Primer3/LAMP: 'results/candidatos_primers_PCR_LAMP.fasta'
+ Tabla detallada guardada en: 'results/regiones_molde_primers_250pb.csv'
+====================================================
