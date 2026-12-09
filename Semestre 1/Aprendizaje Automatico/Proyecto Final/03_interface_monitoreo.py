@@ -1,7 +1,7 @@
 # ==============================================================================
 # APLICACIÓN DE MONITOREO Y DIAGNÓSTICO EN TIEMPO REAL (4 CLASES OPERATIVAS)
 # Hardware: STM32 + Acelerómetro Triaxial LIS3DH (@ ~407 Hz)
-# Modelo: Random Forest (modelo_motor_rf.pkl)
+# Modelo: Random Forest (modelo_motor_rf.pkl - Calibrado Mesa 1)
 # Clases: detenido, normal, inclinado, sobrecarga
 # ==============================================================================
 
@@ -35,7 +35,7 @@ except ImportError:
 # ==============================================================================
 # 1. FUNCIÓN DE EXTRACCIÓN DE CARACTERÍSTICAS (IDÉNTICA AL ENTRENAMIENTO)
 # ==============================================================================
-def extraer_features_ventana(seg_x, seg_y, seg_z, fs=406.66):
+def extraer_features_ventana(seg_x, seg_y, seg_z, fs=406.66, ref_dc_y=48.0, ref_dc_z=14.0):
     feats = {}
     freqs = rfftfreq(len(seg_x), d=1.0 / fs)
 
@@ -64,11 +64,11 @@ def extraer_features_ventana(seg_x, seg_y, seg_z, fs=406.66):
         feats[f'cent_{eje}'] = cent
         feats[f'rms_fdom_{eje}'] = rms / (fdom + 1.0)
 
-    # Magnitudes globales y desviación angular respecto a posición horizontal
+    # Magnitudes globales y desviación angular respecto a posición horizontal calibrada
     feats['rms_total'] = np.sqrt(feats['rms_X'] ** 2 + feats['rms_Y'] ** 2 + feats['rms_Z'] ** 2)
     feats['dc_norma'] = np.sqrt(feats['dc_X'] ** 2 + feats['dc_Y'] ** 2 + feats['dc_Z'] ** 2)
-    feats['desv_dc_Y'] = abs(feats['dc_Y'] - 48.0)
-    feats['desv_dc_Z'] = abs(feats['dc_Z'] - 14.0)
+    feats['desv_dc_Y'] = abs(feats['dc_Y'] - ref_dc_y)
+    feats['desv_dc_Z'] = abs(feats['dc_Z'] - ref_dc_z)
     feats['desv_dc_radial'] = np.sqrt(feats['desv_dc_Y'] ** 2 + feats['desv_dc_Z'] ** 2)
 
     return feats
@@ -84,9 +84,14 @@ class MonitorMotorApp:
         self.root.geometry("1240x760")
         self.root.configure(bg="#F1F5F9")
 
-        ruta_modelo = "modelo_motor_rf.pkl"
+        # Busca modelo_motor_rf.pkl en la misma carpeta donde está este script
+        dir_script = os.path.dirname(os.path.abspath(__file__))
+        ruta_modelo = os.path.join(dir_script, "modelo_motor_rf.pkl")
         if not os.path.exists(ruta_modelo):
-            messagebox.showerror("Error Crítico", f"No se encontró '{ruta_modelo}'.\nEjecuta primero 02_entrenamiento_modelo.py.")
+            ruta_modelo = "modelo_motor_rf.pkl"
+
+        if not os.path.exists(ruta_modelo):
+            messagebox.showerror("Error Crítico", f"No se encontró 'modelo_motor_rf.pkl'.\nColócalo junto a este script.")
             self.root.destroy()
             return
 
@@ -96,6 +101,8 @@ class MonitorMotorApp:
         self.fs = paquete.get("fs", 406.66)
         self.ventana = paquete.get("ventana", 200)
         self.clases_modelo = list(paquete["clases"])
+        self.ref_dc_y = paquete.get("ref_dc_y", 48.0)
+        self.ref_dc_z = paquete.get("ref_dc_z", 14.0)
 
         self.estilos_estado = {
             "detenido": {
@@ -188,6 +195,9 @@ class MonitorMotorApp:
         self.lbl_status_rx = tk.Label(status_bar, text="Estado RX: En espera | Muestras recibidas: 0 | Última trama: ---",
                                       fg="#38BDF8", bg="#1E293B", font=("Consolas", 9))
         self.lbl_status_rx.pack(side=tk.LEFT)
+
+        tk.Label(status_bar, text=f"Ref. Horizontal Calibrada -> DC_Y: {self.ref_dc_y:.1f} mg | DC_Z: {self.ref_dc_z:.1f} mg",
+                 fg="#FACC15", bg="#1E293B", font=("Consolas", 9, "bold")).pack(side=tk.RIGHT)
 
         # --- CONTENEDOR PRINCIPAL ---
         main_frame = tk.Frame(self.root, bg="#F1F5F9", padx=15, pady=12)
@@ -330,25 +340,22 @@ class MonitorMotorApp:
     def _generar_muestra_simulada(self, t):
         est = self.estado_simulado.get()
         if est == "detenido":
-            return -905 + np.random.normal(0, 3), 10 + np.random.normal(0, 3), 68 + np.random.normal(0, 3)
+            return -980 + np.random.normal(0, 3), self.ref_dc_y + np.random.normal(0, 3), self.ref_dc_z + np.random.normal(0, 3)
         elif est == "normal":
             vib = 45 * np.sin(2 * np.pi * 32 * t) + np.random.normal(0, 12)
-            return -953 + vib, 48 + 0.7 * vib, 14 + 0.5 * vib
+            return -980 + vib, self.ref_dc_y + 0.7 * vib, self.ref_dc_z + 0.5 * vib
         elif est == "inclinado":
             vib = 35 * np.sin(2 * np.pi * 35 * t) + np.random.normal(0, 12)
-            return -926 + vib, 95 + 0.6 * vib, 110 + 0.5 * vib
+            return -940 + vib, self.ref_dc_y + 65 + 0.6 * vib, self.ref_dc_z + 90 + 0.5 * vib
         else:  # sobrecarga
             vib = 110 * np.sin(2 * np.pi * 36 * t) + 55 * np.sin(2 * np.pi * 72 * t) + np.random.normal(0, 25)
-            return -945 + vib, 46 + 0.8 * vib, 15 + 0.7 * vib
+            return -970 + vib, self.ref_dc_y + 0.8 * vib, self.ref_dc_z + 0.7 * vib
 
     def _parsear_linea_serial(self, linea):
-        # Extrae todos los números flotantes/enteros de la cadena (soporta X,Y,Z o Timestamp,X,Y,Z o X:.. Y:.. Z:..)
-        # Si hay timestamp con formato YYYY-MM-DD HH:MM:SS.mmm, primero quitamos la fecha/hora
         if ":" in linea and "-" in linea and "," in linea:
             linea = linea.split(",", 1)[1]
         nums = re.findall(r"[-+]?\d*\.\d+|[-+]?\d+", linea)
         if len(nums) >= 3:
-            # Toma los últimos 3 valores numéricos (X, Y, Z)
             return float(nums[-3]), float(nums[-2]), float(nums[-1])
         return None
 
@@ -389,7 +396,12 @@ class MonitorMotorApp:
                     seg_y = np.array(list(self.buf_y)[-self.ventana:])
                     seg_z = np.array(list(self.buf_z)[-self.ventana:])
 
-                    feats = extraer_features_ventana(seg_x, seg_y, seg_z, fs=self.fs)
+                    feats = extraer_features_ventana(
+                        seg_x, seg_y, seg_z,
+                        fs=self.fs,
+                        ref_dc_y=self.ref_dc_y,
+                        ref_dc_z=self.ref_dc_z
+                    )
                     df_in = pd.DataFrame([feats])[self.columnas_features]
 
                     pred = self.modelo.predict(df_in)[0]
